@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'client_id',
     'coach_user_id',
     'client_package_id',
+    'branch_id',
     'session_date',
     'start_time',
     'end_time',
@@ -50,6 +51,11 @@ class TrainingSession extends Model
     public function clientPackage(): BelongsTo
     {
         return $this->belongsTo(ClientPackage::class);
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     public function scopeForCoach(Builder $query, int $userId): Builder

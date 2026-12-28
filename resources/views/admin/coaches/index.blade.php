@@ -45,6 +45,13 @@
                 <option value="unavailable" @selected(request('availability') === 'unavailable')>Unavailable</option>
             </x-form.select>
 
+            <x-form.select name="branch_id" label="Branch">
+                <option value="">All branches</option>
+                @foreach ($branches as $branch)
+                    <option value="{{ $branch->id }}" @selected((string) request('branch_id') === (string) $branch->id)>{{ $branch->name }}</option>
+                @endforeach
+            </x-form.select>
+
             <x-form.select name="type" label="User type">
                 <option value="">All trainers</option>
                 <option value="admin" @selected(request('type') === 'admin')>Head Coach / Admin</option>
@@ -64,10 +71,10 @@
         <x-card>
             <x-empty-state
                 icon="whistle"
-                :title="request()->hasAny(['search', 'status', 'availability', 'type']) ? 'No coaches match the current search and filters.' : 'No coaches have been added yet.'"
-                :description="request()->hasAny(['search', 'status', 'availability', 'type']) ? 'Try clearing filters or searching a different name or username.' : 'Add a coach account so they can log in and appear in trainer selectors.'"
+                :title="request()->hasAny(['search', 'status', 'availability', 'type', 'branch_id']) ? 'No coaches match the current search and filters.' : 'No coaches have been added yet.'"
+                :description="request()->hasAny(['search', 'status', 'availability', 'type', 'branch_id']) ? 'Try clearing filters or searching a different name or username.' : 'Add a coach account so they can log in and appear in trainer selectors.'"
             >
-                @unless (request()->hasAny(['search', 'status', 'availability', 'type']))
+                @unless (request()->hasAny(['search', 'status', 'availability', 'type', 'branch_id']))
                     <a href="{{ route('admin.coaches.create') }}" class="btn btn-primary">Add coach</a>
                 @endunless
             </x-empty-state>

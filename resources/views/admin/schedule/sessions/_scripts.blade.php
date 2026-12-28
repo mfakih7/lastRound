@@ -47,8 +47,25 @@
             }
         };
 
+        // Preselect the client's preferred branch, unless the branch was already chosen by hand.
+        const branchSelect = document.getElementById('branch_id');
+        let autoBranch = branchSelect?.value ?? '';
+
+        const preselectBranch = () => {
+            if (!branchSelect || branchSelect.disabled || branchSelect.value !== autoBranch) {
+                return;
+            }
+
+            const preferred = clientSelect?.selectedOptions[0]?.dataset.branchId ?? '';
+            if (preferred && [...branchSelect.options].some((option) => option.value === preferred)) {
+                branchSelect.value = preferred;
+                autoBranch = preferred;
+            }
+        };
+
         clientSelect?.addEventListener('change', (event) => {
             renderSummary(event.target.value);
+            preselectBranch();
         });
 
         if ({{ $selectedClientId ? (int) $selectedClientId : 'null' }}) {

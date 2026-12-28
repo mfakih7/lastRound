@@ -6,6 +6,7 @@ use App\Enums\ClientStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreClientRequest;
 use App\Http\Requests\Admin\UpdateClientRequest;
+use App\Models\Branch;
 use App\Models\Client;
 use App\Models\Package;
 use App\Models\User;
@@ -28,6 +29,7 @@ class ClientController extends Controller
             'clients' => (new ClientIndexQuery($request, $threshold))->paginate(),
             'coaches' => User::query()->withCoachProfile()->orderBy('name')->get(['id', 'name', 'role']),
             'packages' => Package::query()->orderBy('name')->get(['id', 'name']),
+            'branches' => Branch::query()->orderBy('name')->get(['id', 'name']),
             'threshold' => $threshold,
         ]);
     }
@@ -38,6 +40,7 @@ class ClientController extends Controller
 
         return view('admin.clients.create', [
             'coaches' => User::optionsForPreferredCoach(),
+            'branches' => Branch::options(),
         ]);
     }
 
@@ -56,6 +59,7 @@ class ClientController extends Controller
 
         $client->load([
             'preferredCoach:id,name,role',
+            'preferredBranch:id,name',
             'currentPackage',
             'clientPackages' => fn ($query) => $query->orderByDesc('id'),
         ]);
@@ -80,6 +84,7 @@ class ClientController extends Controller
         return view('admin.clients.edit', [
             'client' => $client,
             'coaches' => User::optionsForPreferredCoach($client->preferred_coach_id),
+            'branches' => Branch::options([$client->preferred_branch_id]),
         ]);
     }
 

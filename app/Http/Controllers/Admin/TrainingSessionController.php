@@ -6,6 +6,7 @@ use App\Exceptions\SchedulingException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreTrainingSessionRequest;
 use App\Http\Requests\Admin\UpdateTrainingSessionRequest;
+use App\Models\Branch;
 use App\Models\Client;
 use App\Models\TrainingSession;
 use App\Models\User;
@@ -29,8 +30,9 @@ class TrainingSessionController extends Controller
             : null;
 
         return view('admin.schedule.sessions.create', [
-            'clients' => Client::query()->orderBy('full_name')->get(['id', 'full_name', 'status']),
+            'clients' => Client::query()->orderBy('full_name')->get(['id', 'full_name', 'status', 'preferred_branch_id']),
             'coaches' => User::optionsForPreferredCoach($request->integer('coach_user_id') ?: null),
+            'branches' => Branch::options(),
             'client' => $client,
             'defaultDuration' => (int) $settings->get('default_session_duration', 60),
             'defaultDate' => $request->string('date')->toString() ?: today()->toDateString(),
@@ -63,6 +65,7 @@ class TrainingSessionController extends Controller
             'client',
             'coach:id,name,username,role',
             'clientPackage',
+            'branch:id,name',
         ]);
 
         return view('admin.schedule.sessions.show', [
@@ -78,8 +81,9 @@ class TrainingSessionController extends Controller
 
         return view('admin.schedule.sessions.edit', [
             'session' => $session,
-            'clients' => Client::query()->orderBy('full_name')->get(['id', 'full_name', 'status']),
+            'clients' => Client::query()->orderBy('full_name')->get(['id', 'full_name', 'status', 'preferred_branch_id']),
             'coaches' => User::optionsForPreferredCoach($session->coach_user_id),
+            'branches' => Branch::options([$session->branch_id]),
             'defaultDuration' => (int) $settings->get('default_session_duration', 60),
         ]);
     }

@@ -46,6 +46,7 @@ class TrainingSessionService
                 'client_id' => $client->id,
                 'coach_user_id' => $data['coach_user_id'],
                 'client_package_id' => $package->id,
+                'branch_id' => $data['branch_id'] ?? null,
                 'session_date' => $date,
                 'start_time' => $start,
                 'end_time' => $end,
@@ -97,6 +98,11 @@ class TrainingSessionService
 
             $this->assertAssignableCoach($coachId, $session->coach_user_id);
             $session->coach_user_id = $coachId;
+
+            if (array_key_exists('branch_id', $data)) {
+                $session->branch_id = $data['branch_id'];
+            }
+
             $session->session_date = $date;
             $session->start_time = $start;
             $session->end_time = $end;

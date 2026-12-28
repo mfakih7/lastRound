@@ -35,6 +35,15 @@
                     </option>
                 @endforeach
             </x-form.select>
+
+            <x-form.select name="preferred_branch_id" label="Preferred branch">
+                <option value="">No preferred branch</option>
+                @foreach ($branches as $branch)
+                    <option value="{{ $branch->id }}" @selected((string) old('preferred_branch_id', $client?->preferred_branch_id) === (string) $branch->id)>
+                        {{ $branch->name }}{{ $branch->is_active ? '' : ' (inactive)' }}
+                    </option>
+                @endforeach
+            </x-form.select>
         </div>
     </x-form.section>
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\User;
+use App\Rules\SelectableBranch;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -25,6 +26,7 @@ class StoreCoachRequest extends FormRequest
             'notes' => $this->filled('notes') ? $this->input('notes') : null,
             'is_active' => $this->boolean('is_active'),
             'is_available' => $this->boolean('is_available'),
+            'branch_ids' => array_values(array_filter((array) $this->input('branch_ids', []), fn ($id) => $id !== null && $id !== '')),
         ]);
     }
 
@@ -55,7 +57,19 @@ class StoreCoachRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:5000'],
             'is_available' => ['sometimes', 'boolean'],
             'profile_image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
+            'branch_ids' => ['array'],
+            'branch_ids.*' => ['integer', 'distinct', new SelectableBranch($this->currentBranchIds())],
         ];
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    protected function currentBranchIds(): array
+    {
+        $coach = $this->route('coach');
+
+        return $coach instanceof User ? $coach->branches()->pluck('branches.id')->all() : [];
     }
 
     /**

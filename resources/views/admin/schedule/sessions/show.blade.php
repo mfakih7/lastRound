@@ -51,6 +51,7 @@
                         —
                     @endif
                 </x-meta>
+                <x-meta label="Branch">{{ $session->branch?->name ?? '—' }}</x-meta>
                 <x-meta label="Date">{{ format_date($session->session_date) }}</x-meta>
                 <x-meta label="Time">{{ $session->timeRangeLabel() }}</x-meta>
                 <x-meta label="Duration">{{ $session->durationLabel() ?? '—' }}</x-meta>

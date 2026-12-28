@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ClientPackageController;
 use App\Http\Controllers\Admin\CoachController;
@@ -53,6 +54,10 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::resource('packages', PackageController::class);
     Route::post('packages/{package}/activate', [PackageController::class, 'activate'])->name('packages.activate');
     Route::post('packages/{package}/deactivate', [PackageController::class, 'deactivate'])->name('packages.deactivate');
+
+    Route::resource('branches', BranchController::class);
+    Route::post('branches/{branch}/activate', [BranchController::class, 'activate'])->name('branches.activate');
+    Route::post('branches/{branch}/deactivate', [BranchController::class, 'deactivate'])->name('branches.deactivate');
 
     Route::get('schedule', [AdminScheduleController::class, 'index'])->name('schedule.index');
     Route::get('schedule/sessions/create', [TrainingSessionController::class, 'create'])->name('schedule.sessions.create');

@@ -4,7 +4,7 @@
     $preserved = request()->except(['date', 'view', 'page']);
     $dayQuery = array_merge($preserved, ['view' => 'day']);
     $weekQuery = array_merge($preserved, ['view' => 'week']);
-    $hasScheduleFilters = request()->filled('coach_id') || request()->filled('client_id') || request()->filled('status');
+    $hasScheduleFilters = request()->filled('coach_id') || request()->filled('client_id') || request()->filled('branch_id') || request()->filled('status');
 @endphp
 
 <x-layouts.app
@@ -51,6 +51,13 @@
                             <option value="{{ $client->id }}" @selected((string) request('client_id') === (string) $client->id)>
                                 {{ $client->full_name }}
                             </option>
+                        @endforeach
+                    </x-form.select>
+
+                    <x-form.select name="branch_id" label="Branch">
+                        <option value="">All branches</option>
+                        @foreach ($branches as $branch)
+                            <option value="{{ $branch->id }}" @selected((string) request('branch_id') === (string) $branch->id)>{{ $branch->name }}</option>
                         @endforeach
                     </x-form.select>
 

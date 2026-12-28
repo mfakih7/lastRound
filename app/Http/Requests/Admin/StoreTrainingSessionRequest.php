@@ -3,7 +3,9 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Client;
+use App\Models\TrainingSession;
 use App\Models\User;
+use App\Rules\SelectableBranch;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -37,8 +39,16 @@ class StoreTrainingSessionRequest extends FormRequest
             'session_date' => ['required', 'date'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'branch_id' => ['nullable', 'integer', new SelectableBranch([$this->currentSession()?->branch_id])],
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
+    }
+
+    protected function currentSession(): ?TrainingSession
+    {
+        $session = $this->route('session');
+
+        return $session instanceof TrainingSession ? $session : null;
     }
 
     /**

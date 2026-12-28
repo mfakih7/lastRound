@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Branch;
 use App\Models\Client;
 use App\Models\ClientPackage;
 use App\Models\CoachProfile;
@@ -107,6 +108,7 @@ class DemoDataResetService
             'client_packages' => ClientPackage::query(),
             'clients' => Client::query(),
             'packages' => Package::query(),
+            'branches' => Branch::query(),
             'coach_profiles' => CoachProfile::query()->whereNotIn('user_id', $adminIds),
             'users' => User::query()->whereNotIn('id', $adminIds),
         ];

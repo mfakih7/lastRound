@@ -35,6 +35,8 @@ class CoachService
                 'profile_image' => $image ? $this->storeImage($image) : null,
             ]);
 
+            $user->branches()->sync($data['branch_ids'] ?? []);
+
             return $user->load('coachProfile');
         });
     }
@@ -76,6 +78,10 @@ class CoachService
                 ['user_id' => $coach->id],
                 $profileData,
             );
+
+            if (array_key_exists('branch_ids', $data)) {
+                $coach->branches()->sync($data['branch_ids']);
+            }
 
             return $coach->fresh(['coachProfile']);
         });
