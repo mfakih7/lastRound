@@ -215,6 +215,11 @@
         @apply absolute right-0 z-40 mt-1.5 w-52 overflow-hidden rounded-[12px] border border-line bg-white py-1 shadow-[0_12px_30px_rgba(11,11,12,0.12)];
     }
 
+    /* Action menus are positioned against the viewport by app.js so table/card overflow cannot clip them. */
+    .menu-panel-floating {
+        @apply fixed right-auto mt-0 overflow-y-auto overscroll-contain;
+    }
+
     .menu-item {
         @apply flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-zinc-800 hover:bg-zinc-50;
     }
