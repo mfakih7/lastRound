@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Coach;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClassSession;
 use App\Models\TrainingSession;
 use App\Support\SchedulePeriod;
 use Illuminate\Http\Request;
@@ -26,6 +27,13 @@ class ScheduleController extends Controller
         return view('coach.schedule.index', [
             'period' => $period,
             'sessions' => $sessions,
+            'classSessions' => ClassSession::query()
+                ->where('coach_user_id', $user->id)
+                ->forPeriod($period)
+                ->with('groupClass:id,name,branch_id,coach_user_id', 'groupClass.branch:id,name')
+                ->orderBy('session_date')
+                ->orderBy('start_time')
+                ->get(),
         ]);
     }
 }

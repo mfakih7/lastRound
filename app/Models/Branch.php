@@ -42,13 +42,28 @@ class Branch extends Model
         return $this->hasMany(TrainingSession::class);
     }
 
+    public function groupClasses(): HasMany
+    {
+        return $this->hasMany(GroupClass::class);
+    }
+
     public function canBeDeleted(): bool
     {
         $clients = $this->clients_count ?? $this->clients()->count();
         $coaches = $this->coaches_count ?? $this->coaches()->count();
         $sessions = $this->training_sessions_count ?? $this->trainingSessions()->count();
+        $classes = $this->group_classes_count ?? $this->groupClasses()->count();
 
-        return (int) $clients === 0 && (int) $coaches === 0 && (int) $sessions === 0;
+        return (int) $clients === 0 && (int) $coaches === 0 && (int) $sessions === 0 && (int) $classes === 0;
+    }
+
+    public function deactivationWarning(): string
+    {
+        $classes = $this->active_classes_count ?? $this->groupClasses()->active()->count();
+
+        return $classes > 0
+            ? "Deactivate this branch? It still has {$classes} active class(es). They are not changed automatically."
+            : 'Deactivate this branch? It will no longer be available for new assignments.';
     }
 
     public function scopeActive(Builder $query): Builder

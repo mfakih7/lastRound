@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 class TrainingSessionService
 {
+    public function __construct(protected ScheduleConflicts $conflicts) {}
+
     /**
      * @param  array{
      *     client_id: int,
@@ -282,6 +284,8 @@ class TrainingSessionService
             ->first();
 
         if ($existing === null) {
+            $this->conflicts->assertCoachHasNoClass($coachUserId, $date, $start, $end);
+
             return;
         }
 
@@ -305,6 +309,8 @@ class TrainingSessionService
             ->first();
 
         if ($existing === null) {
+            $this->conflicts->assertClientHasNoClass($clientId, $date, $start, $end);
+
             return;
         }
 

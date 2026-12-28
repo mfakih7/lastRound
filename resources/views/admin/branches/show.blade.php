@@ -10,7 +10,7 @@
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.branches.edit', $branch) }}" class="btn btn-secondary">Edit</a>
             @if ($branch->is_active)
-                <form method="POST" action="{{ route('admin.branches.deactivate', $branch) }}" onsubmit="return confirm('Deactivate this branch? It will no longer be available for new assignments.')">
+                <form method="POST" action="{{ route('admin.branches.deactivate', $branch) }}" onsubmit="return confirm(@js($branch->deactivationWarning()))">
                     @csrf
                     <button type="submit" class="btn btn-secondary">Deactivate</button>
                 </form>

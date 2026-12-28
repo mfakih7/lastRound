@@ -62,6 +62,9 @@ class ClientController extends Controller
             'preferredBranch:id,name',
             'currentPackage',
             'clientPackages' => fn ($query) => $query->orderByDesc('id'),
+            'classEnrollments' => fn ($query) => $query->orderBy('status')->latest('enrolled_on'),
+            'classEnrollments.groupClass:id,name,branch_id,coach_user_id,is_active',
+            'classEnrollments.groupClass.schedules',
         ]);
 
         $sessions = $client->trainingSessions()

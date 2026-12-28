@@ -45,6 +45,26 @@ class User extends Authenticatable
         return $this->hasMany(TrainingSession::class, 'coach_user_id');
     }
 
+    public function coachedClasses(): HasMany
+    {
+        return $this->hasMany(GroupClass::class, 'coach_user_id');
+    }
+
+    public function classSessions(): HasMany
+    {
+        return $this->hasMany(ClassSession::class, 'coach_user_id');
+    }
+
+    public function deactivationWarning(): string
+    {
+        $upcoming = $this->upcoming_class_sessions_count
+            ?? $this->classSessions()->scheduled()->whereDate('session_date', '>=', today())->count();
+
+        return $upcoming > 0
+            ? "Deactivate this coach? They are assigned to {$upcoming} upcoming class session(s), which are not reassigned automatically. They will not be able to log in."
+            : 'Deactivate this coach? They will not be able to log in.';
+    }
+
     public function branches(): BelongsToMany
     {
         return $this->belongsToMany(Branch::class, 'branch_coach')->orderBy('name');
@@ -170,8 +190,9 @@ class User extends Authenticatable
 
         $sessions = $this->training_sessions_count ?? $this->trainingSessions()->count();
         $preferred = $this->preferred_clients_count ?? $this->preferredClients()->count();
+        $classes = $this->coachedClasses()->exists() || $this->classSessions()->exists();
 
-        return (int) $sessions === 0 && (int) $preferred === 0;
+        return (int) $sessions === 0 && (int) $preferred === 0 && ! $classes;
     }
 
     public function deletionBlockReason(): ?string

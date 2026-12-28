@@ -62,9 +62,8 @@
         <p class="mt-1 text-muted" id="package-summary-text">Select a client to see package remaining sessions.</p>
     </div>
 
-    <x-form.input
+    <x-form.time
         name="start_time"
-        type="time"
         label="Start time"
         :value="old('start_time', $session ? $session->formattedStartTime() : '')"
         required
@@ -75,9 +74,8 @@
         <input type="hidden" name="start_time" value="{{ $session->formattedStartTime() }}">
     @endif
 
-    <x-form.input
+    <x-form.time
         name="end_time"
-        type="time"
         label="End time"
         :value="old('end_time', $session ? $session->formattedEndTime() : '')"
         required

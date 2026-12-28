@@ -8,7 +8,7 @@
         Edit
     </x-menu.item>
     @if ($branch->is_active)
-        <form method="POST" action="{{ route('admin.branches.deactivate', $branch) }}" onsubmit="return confirm('Deactivate this branch? It will no longer be available for new assignments.')">
+        <form method="POST" action="{{ route('admin.branches.deactivate', $branch) }}" onsubmit="return confirm(@js($branch->deactivationWarning()))">
             @csrf
             <button type="submit" class="menu-item" title="Deactivate">
                 <x-icon name="ban" class="h-4 w-4" />

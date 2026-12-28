@@ -26,7 +26,7 @@
             <span class="sr-only">Deactivate unavailable</span>
         </button>
     @elseif ($coach->is_active)
-        <form method="POST" action="{{ route('admin.coaches.deactivate', $coach) }}" onsubmit="return confirm('Deactivate this coach? They will not be able to log in.')">
+        <form method="POST" action="{{ route('admin.coaches.deactivate', $coach) }}" onsubmit="return confirm(@js($coach->deactivationWarning()))">
             @csrf
             <button type="submit" class="menu-item" title="Deactivate">
                 <x-icon name="ban" class="h-4 w-4" />

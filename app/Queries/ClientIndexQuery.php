@@ -2,6 +2,7 @@
 
 namespace App\Queries;
 
+use App\Enums\ClassEnrollmentStatus;
 use App\Enums\ClientPackageStatus;
 use App\Enums\ClientStatus;
 use App\Models\Client;
@@ -26,7 +27,11 @@ class ClientIndexQuery
                 'preferredCoach:id,name,role',
                 'currentPackage',
             ])
-            ->withCount(['clientPackages', 'trainingSessions'])
+            ->withCount([
+                'clientPackages',
+                'trainingSessions',
+                'classEnrollments as active_class_enrollments_count' => fn (Builder $enrollments) => $enrollments->where('status', ClassEnrollmentStatus::Active),
+            ])
             ->withExists([
                 'clientPackages as has_completed_package' => fn (Builder $packageQuery) => $packageQuery
                     ->where('status', ClientPackageStatus::Completed),

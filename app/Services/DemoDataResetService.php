@@ -3,9 +3,14 @@
 namespace App\Services;
 
 use App\Models\Branch;
+use App\Models\ClassAttendance;
+use App\Models\ClassEnrollment;
+use App\Models\ClassSession;
 use App\Models\Client;
 use App\Models\ClientPackage;
 use App\Models\CoachProfile;
+use App\Models\GroupClass;
+use App\Models\GroupClassSchedule;
 use App\Models\Package;
 use App\Models\TrainingSession;
 use App\Models\User;
@@ -104,6 +109,11 @@ class DemoDataResetService
             ->all();
 
         $queries = [
+            'class_attendances' => ClassAttendance::query(),
+            'class_sessions' => ClassSession::query(),
+            'class_enrollments' => ClassEnrollment::query(),
+            'group_class_schedules' => GroupClassSchedule::query(),
+            'group_classes' => GroupClass::query(),
             'training_sessions' => TrainingSession::query(),
             'client_packages' => ClientPackage::query(),
             'clients' => Client::query(),

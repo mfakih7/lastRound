@@ -15,7 +15,7 @@
         <span class="sr-only">Assign package</span>
     </x-menu.item>
     @if ($client->isActive())
-        <form method="POST" action="{{ route('admin.clients.deactivate', $client) }}" onsubmit="return confirm('Deactivate this client? They will no longer be available for scheduling.')">
+        <form method="POST" action="{{ route('admin.clients.deactivate', $client) }}" onsubmit="return confirm(@js($client->deactivationWarning()))">
             @csrf
             <button type="submit" class="menu-item" title="Deactivate">
                 <x-icon name="ban" class="h-4 w-4" />

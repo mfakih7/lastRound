@@ -82,7 +82,7 @@
             date.setMinutes(date.getMinutes() + duration);
             const hours = String(date.getHours()).padStart(2, '0');
             const minutes = String(date.getMinutes()).padStart(2, '0');
-            end.value = hours + ':' + minutes;
+            window.setTimePickerValue ? window.setTimePickerValue(end, hours + ':' + minutes) : (end.value = hours + ':' + minutes);
         };
 
         start?.addEventListener('change', fillEnd);
