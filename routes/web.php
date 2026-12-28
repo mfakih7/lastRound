@@ -1,15 +1,19 @@
 <?php
 
 use App\Http\Controllers\Admin\BranchController;
+use App\Http\Controllers\Admin\ClassEnrollmentController;
+use App\Http\Controllers\Admin\ClassSessionController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ClientPackageController;
 use App\Http\Controllers\Admin\CoachController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\GroupClassController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\ScheduleController as AdminScheduleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TrainingSessionController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ClassAttendanceController;
 use App\Http\Controllers\Coach\DashboardController as CoachDashboardController;
 use App\Http\Controllers\Coach\ProfileController as CoachProfileController;
 use App\Http\Controllers\Coach\ScheduleController as CoachScheduleController;
@@ -59,6 +63,16 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::post('branches/{branch}/activate', [BranchController::class, 'activate'])->name('branches.activate');
     Route::post('branches/{branch}/deactivate', [BranchController::class, 'deactivate'])->name('branches.deactivate');
 
+    Route::resource('classes', GroupClassController::class)->except(['destroy']);
+    Route::post('classes/{class}/activate', [GroupClassController::class, 'activate'])->name('classes.activate');
+    Route::post('classes/{class}/deactivate', [GroupClassController::class, 'deactivate'])->name('classes.deactivate');
+    Route::post('classes/{class}/generate', [GroupClassController::class, 'generate'])->name('classes.generate');
+    Route::post('classes/{class}/enrollments', [ClassEnrollmentController::class, 'store'])->name('classes.enrollments.store');
+    Route::post('classes/{class}/enrollments/{enrollment}/withdraw', [ClassEnrollmentController::class, 'withdraw'])->name('classes.enrollments.withdraw');
+    Route::post('class-sessions/{classSession}/cancel', [ClassSessionController::class, 'cancel'])->name('class-sessions.cancel');
+    Route::post('class-sessions/{classSession}/restore', [ClassSessionController::class, 'restore'])->name('class-sessions.restore');
+    Route::put('class-sessions/{classSession}/coach', [ClassSessionController::class, 'changeCoach'])->name('class-sessions.coach');
+
     Route::get('schedule', [AdminScheduleController::class, 'index'])->name('schedule.index');
     Route::get('schedule/sessions/create', [TrainingSessionController::class, 'create'])->name('schedule.sessions.create');
     Route::get('schedule/sessions/client-summary', [TrainingSessionController::class, 'clientSummary'])->name('schedule.sessions.client-summary');
@@ -74,6 +88,12 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
     Route::put('settings/account', [SettingController::class, 'updateAccount'])->name('settings.account');
     Route::put('settings/password', [SettingController::class, 'updatePassword'])->name('settings.password');
+});
+
+// Attendance is shared: admins and the assigned coach (checked by ClassSessionPolicy).
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('class-sessions/{classSession}/attendance', [ClassAttendanceController::class, 'edit'])->name('class-sessions.attendance.edit');
+    Route::put('class-sessions/{classSession}/attendance', [ClassAttendanceController::class, 'update'])->name('class-sessions.attendance.update');
 });
 
 Route::middleware(['auth', 'active', 'coach'])->prefix('coach')->name('coach.')->group(function () {

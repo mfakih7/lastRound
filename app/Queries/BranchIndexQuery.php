@@ -16,7 +16,7 @@ class BranchIndexQuery
     public function paginate(): LengthAwarePaginator
     {
         $query = Branch::query()
-            ->withCount(['clients', 'coaches', 'trainingSessions'])
+            ->withCount(['clients', 'coaches', 'trainingSessions', 'groupClasses as active_classes_count' => fn ($classes) => $classes->where('is_active', true)])
             ->search($this->request->string('search')->toString());
 
         $status = $this->request->string('status')->toString();

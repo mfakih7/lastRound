@@ -111,8 +111,15 @@
                         </h3>
                         <a href="{{ route('admin.schedule.sessions.create', ['date' => $dayKey]) }}" class="text-sm font-semibold text-brand hover:text-brand-dark">Add</a>
                     </div>
+                    @if ($classDays->has($dayKey))
+                        <div class="mb-4">
+                            @include('partials.class-session-list', ['classSessions' => $classDays->get($dayKey), 'adminLinks' => true])
+                        </div>
+                    @endif
                     @if ($daySessions->isEmpty())
-                        <p class="text-sm text-muted">No sessions scheduled for this date.</p>
+                        @unless ($classDays->has($dayKey))
+                            <p class="text-sm text-muted">No sessions scheduled for this date.</p>
+                        @endunless
                     @else
                         <div class="space-y-4">
                             @foreach ($daySessions->groupBy('coach_user_id') as $coachSessions)
@@ -132,7 +139,7 @@
                 </x-card>
             @endforeach
         </div>
-    @elseif ($sessions->isEmpty())
+    @elseif ($sessions->isEmpty() && $classSessions->isEmpty())
         <x-card>
             <x-empty-state
                 icon="calendar"
@@ -143,6 +150,11 @@
             </x-empty-state>
         </x-card>
     @else
+        @if ($classSessions->isNotEmpty())
+            <div class="mb-4">
+                @include('partials.class-session-list', ['classSessions' => $classSessions, 'adminLinks' => true])
+            </div>
+        @endif
         <ul class="space-y-3">
             @foreach ($sessions as $session)
                 @include('admin.schedule.partials.session-card', ['session' => $session])

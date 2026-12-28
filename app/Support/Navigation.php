@@ -21,6 +21,7 @@ class Navigation
                 ['label' => 'Clients', 'route' => 'admin.clients.index', 'icon' => 'users', 'match' => 'admin.clients.*'],
                 ['label' => 'Coaches', 'route' => 'admin.coaches.index', 'icon' => 'whistle', 'match' => 'admin.coaches.*'],
                 ['label' => 'Packages', 'route' => 'admin.packages.index', 'icon' => 'package', 'match' => 'admin.packages.*'],
+                ['label' => 'Classes', 'route' => 'admin.classes.index', 'icon' => 'user-group', 'match' => 'admin.classes.*'],
                 ['label' => 'Branches', 'route' => 'admin.branches.index', 'icon' => 'map-pin', 'match' => 'admin.branches.*'],
                 ['label' => 'Schedule', 'route' => 'admin.schedule.index', 'icon' => 'calendar', 'match' => 'admin.schedule.*'],
                 ['label' => 'Settings', 'route' => 'admin.settings.index', 'icon' => 'settings', 'match' => 'admin.settings.*'],

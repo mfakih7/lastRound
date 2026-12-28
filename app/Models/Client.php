@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ClassEnrollmentStatus;
 use App\Enums\ClientGender;
 use App\Enums\ClientPackageStatus;
 use App\Enums\ClientStatus;
@@ -75,6 +76,21 @@ class Client extends Model
         return $this->hasMany(TrainingSession::class);
     }
 
+    public function classEnrollments(): HasMany
+    {
+        return $this->hasMany(ClassEnrollment::class);
+    }
+
+    public function deactivationWarning(): string
+    {
+        $enrollments = $this->active_class_enrollments_count
+            ?? $this->classEnrollments()->where('status', ClassEnrollmentStatus::Active)->count();
+
+        return $enrollments > 0
+            ? "Deactivate this client? They have {$enrollments} active class enrollment(s), which are not withdrawn automatically. They will no longer be available for scheduling."
+            : 'Deactivate this client? They will no longer be available for scheduling.';
+    }
+
     public function isActive(): bool
     {
         return $this->status === ClientStatus::Active;
@@ -84,8 +100,9 @@ class Client extends Model
     {
         $packageCount = $this->client_packages_count ?? $this->clientPackages()->count();
         $sessionCount = $this->training_sessions_count ?? $this->trainingSessions()->count();
+        $enrollmentCount = $this->class_enrollments_count ?? $this->classEnrollments()->count();
 
-        return (int) $packageCount === 0 && (int) $sessionCount === 0;
+        return (int) $packageCount === 0 && (int) $sessionCount === 0 && (int) $enrollmentCount === 0;
     }
 
     public function sessionBalanceStatus(?int $threshold = null): SessionBalanceStatus

@@ -7,16 +7,16 @@
         : \Illuminate\Support\Str::headline($value);
 
     $tone = match ($value) {
-        'active', 'done', 'completed', 'available' => 'success',
-        'pending' => 'warning',
-        'cancelled', 'inactive', 'unavailable' => 'danger',
+        'active', 'done', 'completed', 'available', 'present' => 'success',
+        'pending', 'scheduled', 'excused' => 'warning',
+        'cancelled', 'inactive', 'unavailable', 'absent' => 'danger',
         default => 'neutral',
     };
 
     $icon = match ($value) {
-        'active', 'done', 'completed', 'available' => 'check',
-        'pending' => 'clock',
-        'cancelled', 'inactive', 'unavailable' => 'ban',
+        'active', 'done', 'completed', 'available', 'present' => 'check',
+        'pending', 'scheduled' => 'clock',
+        'cancelled', 'inactive', 'unavailable', 'absent' => 'ban',
         default => null,
     };
 @endphp

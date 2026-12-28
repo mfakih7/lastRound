@@ -143,3 +143,71 @@ document.addEventListener('DOMContentLoaded', () => {
         event.stopPropagation();
     });
 });
+
+// Time picker (x-form.time): 15-minute select with a "Custom time" fallback input.
+const formatTimeLabel = (value) => {
+    const [hours, minutes] = value.split(':').map(Number);
+    const suffix = hours >= 12 ? 'PM' : 'AM';
+
+    return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${suffix}`;
+};
+
+// Select a HH:MM value, adding it in order when it is not on the 15-minute grid.
+window.setTimePickerValue = (select, value) => {
+    if (!(select instanceof HTMLSelectElement)) {
+        if (select) {
+            select.value = value;
+        }
+
+        return;
+    }
+
+    if (value && ![...select.options].some((option) => option.value === value)) {
+        const option = new Option(formatTimeLabel(value), value);
+        const next = [...select.options].find((item) => /^\d{2}:\d{2}$/.test(item.value) && item.value > value);
+        select.add(option, next ?? select.querySelector('option[value="__custom"]'));
+    }
+
+    select.value = value;
+    select.dataset.previous = value;
+};
+
+document.addEventListener('focusin', (event) => {
+    const select = event.target.closest?.('[data-time-select]');
+
+    if (select && select.value !== '__custom') {
+        select.dataset.previous = select.value;
+    }
+});
+
+document.addEventListener('change', (event) => {
+    const select = event.target.closest?.('[data-time-select]');
+    const custom = event.target.closest?.('[data-time-custom]');
+
+    if (select) {
+        const input = select.closest('[data-time-picker]')?.querySelector('[data-time-custom]');
+
+        if (select.value === '__custom') {
+            select.value = select.dataset.previous ?? '';
+            input.value = select.value;
+            input.classList.remove('hidden');
+            input.focus();
+            try {
+                input.showPicker?.();
+            } catch {
+                // showPicker needs a user gesture in some browsers; focus is enough.
+            }
+        } else {
+            select.dataset.previous = select.value;
+            input?.classList.add('hidden');
+        }
+    }
+
+    if (custom && /^\d{2}:\d{2}$/.test(custom.value)) {
+        const target = custom.closest('[data-time-picker]')?.querySelector('[data-time-select]');
+        window.setTimePickerValue(target, custom.value);
+        custom.classList.add('hidden');
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        target.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+});

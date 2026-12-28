@@ -23,6 +23,7 @@ class CoachIndexQuery
                 'preferredClients',
                 'trainingSessions',
                 'trainingSessions as upcoming_sessions_count' => fn (Builder $sessions) => $sessions->upcoming(),
+                'classSessions as upcoming_class_sessions_count' => fn (Builder $sessions) => $sessions->scheduled()->whereDate('session_date', '>=', today()),
             ]);
 
         $this->applySearch($query);

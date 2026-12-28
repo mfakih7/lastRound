@@ -16,6 +16,16 @@
                 ])
             </div>
         </x-card>
+        @if ($classSessions->isNotEmpty())
+            <x-card class="mt-5" :padding="false">
+                <div class="card-header">
+                    <h3 class="ui-section-title">Group classes</h3>
+                </div>
+                <div class="p-4 sm:p-5">
+                    @include('partials.class-session-list', ['classSessions' => $classSessions, 'showDate' => false])
+                </div>
+            </x-card>
+        @endif
 
         <div class="mt-5">
             <a href="{{ route('coach.schedule.index') }}" class="btn btn-primary w-full sm:w-auto">Open full schedule</a>

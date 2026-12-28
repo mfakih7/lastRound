@@ -49,7 +49,7 @@
                             Edit
                         </x-menu.item>
                         @if ($client->isActive())
-                            <form method="POST" action="{{ route('admin.clients.deactivate', $client) }}" onsubmit="return confirm('Deactivate this client? They will no longer be available for scheduling.')">
+                            <form method="POST" action="{{ route('admin.clients.deactivate', $client) }}" onsubmit="return confirm(@js($client->deactivationWarning()))">
                                 @csrf
                                 <button type="submit" class="menu-item">
                                     <x-icon name="ban" class="h-4 w-4" />
@@ -158,6 +158,27 @@
             @endif
         </x-card>
     </div>
+
+    @if ($client->classEnrollments->isNotEmpty())
+        <div class="mt-6">
+            <x-card :padding="false">
+                <div class="card-header">
+                    <h2 class="ui-section-title">Group classes</h2>
+                </div>
+                <ul class="divide-y divide-line">
+                    @foreach ($client->classEnrollments as $enrollment)
+                        <li class="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="min-w-0">
+                                <a href="{{ route('admin.classes.show', $enrollment->group_class_id) }}" class="font-medium hover:text-brand">{{ $enrollment->groupClass?->name }}</a>
+                                <p class="text-sm text-muted">{{ $enrollment->groupClass?->scheduleLabel() }}</p>
+                            </div>
+                            <x-status-badge :status="$enrollment->status" />
+                        </li>
+                    @endforeach
+                </ul>
+            </x-card>
+        </div>
+    @endif
 
     <div class="mt-6">
         <x-card :padding="false">
