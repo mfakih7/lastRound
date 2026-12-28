@@ -58,6 +58,10 @@ class ClientIndexQuery
             $query->where('preferred_coach_id', $this->request->integer('preferred_coach_id'));
         }
 
+        if ($this->request->filled('branch_id')) {
+            $query->where('preferred_branch_id', $this->request->integer('branch_id'));
+        }
+
         if ($this->request->filled('package_id')) {
             $packageId = $this->request->integer('package_id');
             $query->whereHas('currentPackage', fn (Builder $packageQuery) => $packageQuery->where('package_id', $packageId));

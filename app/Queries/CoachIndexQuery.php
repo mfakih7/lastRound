@@ -76,6 +76,11 @@ class CoachIndexQuery
             $query->whereHas('coachProfile', fn (Builder $profile) => $profile->where('is_available', false));
         }
 
+        if ($this->request->filled('branch_id')) {
+            $branchId = $this->request->integer('branch_id');
+            $query->whereHas('branches', fn (Builder $branches) => $branches->where('branches.id', $branchId));
+        }
+
         $type = $this->request->string('type')->toString();
 
         if ($type === 'admin') {

@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'notes',
     'status',
     'preferred_coach_id',
+    'preferred_branch_id',
 ])]
 class Client extends Model
 {
@@ -47,6 +48,11 @@ class Client extends Model
     public function preferredCoach(): BelongsTo
     {
         return $this->belongsTo(User::class, 'preferred_coach_id');
+    }
+
+    public function preferredBranch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class, 'preferred_branch_id');
     }
 
     public function clientPackages(): HasMany

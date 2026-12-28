@@ -25,6 +25,15 @@
                 @endforeach
             </x-form.select>
 
+            <x-form.select name="branch_id" label="Preferred branch">
+                <option value="">All branches</option>
+                @foreach ($branches as $branch)
+                    <option value="{{ $branch->id }}" @selected((string) request('branch_id') === (string) $branch->id)>
+                        {{ $branch->name }}
+                    </option>
+                @endforeach
+            </x-form.select>
+
             <x-form.select name="package_id" label="Current package">
                 <option value="">All packages</option>
                 @foreach ($packages as $package)
@@ -56,10 +65,10 @@
         <x-card>
             <x-empty-state
                 icon="users"
-                :title="request()->hasAny(['search', 'status', 'preferred_coach_id', 'package_id', 'balance']) ? 'No clients match the current search and filters.' : 'No clients have been added yet.'"
-                :description="request()->hasAny(['search', 'status', 'preferred_coach_id', 'package_id', 'balance']) ? 'Try clearing filters or searching a different name, phone, or email.' : 'Add your first client to start assigning packages and tracking sessions.'"
+                :title="request()->hasAny(['search', 'status', 'preferred_coach_id', 'branch_id', 'package_id', 'balance']) ? 'No clients match the current search and filters.' : 'No clients have been added yet.'"
+                :description="request()->hasAny(['search', 'status', 'preferred_coach_id', 'branch_id', 'package_id', 'balance']) ? 'Try clearing filters or searching a different name, phone, or email.' : 'Add your first client to start assigning packages and tracking sessions.'"
             >
-                @unless (request()->hasAny(['search', 'status', 'preferred_coach_id', 'package_id', 'balance']))
+                @unless (request()->hasAny(['search', 'status', 'preferred_coach_id', 'branch_id', 'package_id', 'balance']))
                     <a href="{{ route('admin.clients.create') }}" class="btn btn-primary">Add client</a>
                 @endunless
             </x-empty-state>

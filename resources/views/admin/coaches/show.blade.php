@@ -77,6 +77,7 @@
                     <dd class="mt-1.5"><x-status-badge :status="$coach->coachProfile?->is_available ? 'available' : 'unavailable'" /></dd>
                 </div>
                 <x-meta label="Account type">{{ $coach->accountTypeLabel() }}</x-meta>
+                <x-meta label="Branches">{{ $coach->branches->pluck('name')->join(', ') ?: '—' }}</x-meta>
                 <div class="sm:col-span-2">
                     <dt class="ui-label">Notes</dt>
                     <dd class="ui-value whitespace-pre-wrap font-normal">{{ $coach->coachProfile?->notes ?: '—' }}</dd>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\TrainingSessionStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\Client;
 use App\Models\TrainingSession;
 use App\Models\User;
@@ -37,6 +38,7 @@ class ScheduleController extends Controller
             )
             ->when($request->integer('coach_id'), fn ($query, $id) => $query->forCoach($id))
             ->when($request->integer('client_id'), fn ($query, $id) => $query->forClient($id))
+            ->when($request->integer('branch_id'), fn ($query, $id) => $query->where('branch_id', $id))
             ->when(
                 in_array($request->string('status')->toString(), array_column(TrainingSessionStatus::cases(), 'value'), true),
                 fn ($query) => $query->where('status', $request->string('status')->toString()),
@@ -65,6 +67,7 @@ class ScheduleController extends Controller
             'days' => $days,
             'coaches' => User::query()->withCoachProfile()->orderBy('name')->get(['id', 'name', 'role']),
             'clients' => Client::query()->orderBy('full_name')->get(['id', 'full_name']),
+            'branches' => Branch::query()->orderBy('name')->get(['id', 'name']),
             'query' => $request->except('page'),
         ]);
     }

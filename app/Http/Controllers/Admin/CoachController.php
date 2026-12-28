@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCoachRequest;
 use App\Http\Requests\Admin\UpdateCoachPasswordRequest;
 use App\Http\Requests\Admin\UpdateCoachRequest;
+use App\Models\Branch;
 use App\Models\CoachProfile;
 use App\Models\TrainingSession;
 use App\Models\User;
@@ -26,6 +27,7 @@ class CoachController extends Controller
 
         return view('admin.coaches.index', [
             'coaches' => (new CoachIndexQuery($request))->paginate(),
+            'branches' => Branch::query()->orderBy('name')->get(['id', 'name']),
             'adminsWithoutProfile' => User::query()
                 ->admins()
                 ->whereDoesntHave('coachProfile')
@@ -38,7 +40,9 @@ class CoachController extends Controller
     {
         $this->authorize('create', CoachProfile::class);
 
-        return view('admin.coaches.create');
+        return view('admin.coaches.create', [
+            'branches' => Branch::options(),
+        ]);
     }
 
     public function store(StoreCoachRequest $request): RedirectResponse
@@ -57,7 +61,7 @@ class CoachController extends Controller
     {
         $this->authorize('view', $coach->coachProfile);
 
-        $coach->load(['coachProfile']);
+        $coach->load(['coachProfile', 'branches:branches.id,branches.name']);
         $coach->loadCount(['preferredClients', 'trainingSessions']);
 
         $preferredClients = $coach->preferredClients()
@@ -94,10 +98,11 @@ class CoachController extends Controller
     {
         $this->authorize('update', $coach->coachProfile);
 
-        $coach->load('coachProfile');
+        $coach->load(['coachProfile', 'branches:branches.id,branches.name']);
 
         return view('admin.coaches.edit', [
             'coach' => $coach,
+            'branches' => Branch::options($coach->branches->pluck('id')->all()),
         ]);
     }
 

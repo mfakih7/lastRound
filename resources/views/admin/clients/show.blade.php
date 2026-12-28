@@ -89,6 +89,7 @@
                 <x-meta label="Date of birth">{{ $client->date_of_birth ? format_date($client->date_of_birth) : '—' }}</x-meta>
                 <x-meta label="Gender">{{ $client->gender?->label() ?? '—' }}</x-meta>
                 <x-meta label="Preferred coach">{{ $client->preferredCoach?->trainerLabel() ?? '—' }}</x-meta>
+                <x-meta label="Preferred branch">{{ $client->preferredBranch?->name ?? '—' }}</x-meta>
                 <x-meta label="Emergency contact">
                     {{ $client->emergency_contact_name ?: '—' }}
                     @if ($client->emergency_contact_phone)

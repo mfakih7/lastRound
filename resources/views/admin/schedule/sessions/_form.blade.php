@@ -5,13 +5,14 @@
     $defaultDate ??= today()->toDateString();
     $selectedClientId = old('client_id', $session?->client_id ?? $client?->id);
     $selectedCoachId = old('coach_user_id', $session?->coach_user_id ?? $defaultCoachId);
+    $selectedBranchId = old('branch_id', $session ? $session->branch_id : $client?->preferred_branch_id);
 @endphp
 
 <div class="grid gap-4 sm:grid-cols-2">
     <x-form.select name="client_id" label="Client" required :disabled="$locked">
         <option value="">Select client</option>
         @foreach ($clients as $option)
-            <option value="{{ $option->id }}" @selected((string) $selectedClientId === (string) $option->id)>
+            <option value="{{ $option->id }}" data-branch-id="{{ $option->preferred_branch_id }}" @selected((string) $selectedClientId === (string) $option->id)>
                 {{ $option->full_name }}
             </option>
         @endforeach
@@ -30,6 +31,18 @@
     </x-form.select>
     @if ($locked)
         <input type="hidden" name="coach_user_id" value="{{ $session->coach_user_id }}">
+    @endif
+
+    <x-form.select name="branch_id" label="Branch" :disabled="$locked">
+        <option value="">No branch</option>
+        @foreach ($branches as $branch)
+            <option value="{{ $branch->id }}" @selected((string) $selectedBranchId === (string) $branch->id)>
+                {{ $branch->name }}{{ $branch->is_active ? '' : ' (inactive)' }}
+            </option>
+        @endforeach
+    </x-form.select>
+    @if ($locked)
+        <input type="hidden" name="branch_id" value="{{ $session->branch_id }}">
     @endif
 
     <x-form.input

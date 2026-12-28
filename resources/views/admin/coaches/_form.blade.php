@@ -77,4 +77,24 @@
             </div>
         </div>
     </x-form.section>
+
+    @php
+        $selectedBranchIds = array_map('intval', (array) old('branch_ids', $coach?->branches?->pluck('id')->all() ?? []));
+    @endphp
+    <x-form.section title="Branches" description="Locations where this coach trains. Leave all unchecked if not assigned to a branch.">
+        @if ($branches->isEmpty())
+            <p class="text-sm text-muted">No branches yet. <a href="{{ route('admin.branches.create') }}" class="font-semibold text-brand hover:underline">Add a branch</a> to assign it here.</p>
+        @else
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($branches as $branch)
+                    <label class="flex items-center gap-2 text-sm text-zinc-700">
+                        <input type="checkbox" name="branch_ids[]" value="{{ $branch->id }}" class="form-checkbox" @checked(in_array($branch->id, $selectedBranchIds, true))>
+                        <span>{{ $branch->name }}{{ $branch->is_active ? '' : ' (inactive)' }}</span>
+                    </label>
+                @endforeach
+            </div>
+        @endif
+        <x-form.error name="branch_ids" />
+        <x-form.error name="branch_ids.*" />
+    </x-form.section>
 </div>

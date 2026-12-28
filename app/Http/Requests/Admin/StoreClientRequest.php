@@ -6,6 +6,7 @@ use App\Enums\ClientGender;
 use App\Enums\ClientStatus;
 use App\Models\Client;
 use App\Models\User;
+use App\Rules\SelectableBranch;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,6 +22,7 @@ class StoreClientRequest extends FormRequest
     {
         $this->merge([
             'preferred_coach_id' => $this->filled('preferred_coach_id') ? $this->input('preferred_coach_id') : null,
+            'preferred_branch_id' => $this->filled('preferred_branch_id') ? $this->input('preferred_branch_id') : null,
             'gender' => $this->filled('gender') ? $this->input('gender') : null,
             'email' => $this->filled('email') ? $this->input('email') : null,
         ]);
@@ -40,6 +42,7 @@ class StoreClientRequest extends FormRequest
             'emergency_contact_name' => ['nullable', 'string', 'max:191'],
             'emergency_contact_phone' => ['nullable', 'string', 'max:40'],
             'preferred_coach_id' => ['nullable', 'integer', $this->preferredCoachRule()],
+            'preferred_branch_id' => ['nullable', 'integer', new SelectableBranch([$this->currentClient()?->preferred_branch_id])],
             'notes' => ['nullable', 'string', 'max:5000'],
             'status' => ['required', Rule::enum(ClientStatus::class)],
         ];
@@ -58,6 +61,13 @@ class StoreClientRequest extends FormRequest
             'preferred_coach_id.exists' => 'Select a valid coach.',
             'status.required' => 'Select a client status.',
         ];
+    }
+
+    protected function currentClient(): ?Client
+    {
+        $client = $this->route('client');
+
+        return $client instanceof Client ? $client : null;
     }
 
     protected function preferredCoachRule(): \Closure
